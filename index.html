@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            padding: 20px;
+        }
+        
+        .calculator {
+            width: 360px;
+            background-color: #2c3e50;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+        
+        .display {
+            background-color: #1a252f;
+            color: white;
+            padding: 25px 20px;
+            text-align: right;
+            border-bottom: 2px solid #34495e;
+        }
+        
+        .calculation {
+            font-size: 1.2rem;
+            min-height: 28px;
+            color: #95a5a6;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .result {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-top: 5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            padding: 20px;
+        }
+        
+        button {
+            border: none;
+            outline: none;
+            padding: 16px 0;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: #34495e;
+            color: #ecf0f1;
+        }
+        
+        button:hover {
+            background-color: #4a6278;
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .number {
+            background-color: #2c3e50;
+        }
+        
+        .operation {
+            background-color: #16a085;
+        }
+        
+        .function {
+            background-color: #e74c3c;
+        }
+        
+        .equals {
+            background-color: #3498db;
+            grid-column: span 2;
+        }
+        
+        .clear {
+            background-color: #e67e22;
+        }
+        
+        .memory {
+            background-color: #9b59b6;
+        }
+        
+        .trig {
+            background-color: #27ae60;
+        }
+        
+        .toggle {
+            background-color: #7f8c8d;
+        }
+        
+        @media (max-width: 400px) {
+            .calculator {
+                width: 100%;
+            }
+            
+            button {
+                padding: 14px 0;
+                font-size: 1rem;
+            }
+            
+            .result {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="display">
+            <div class="calculation" id="calculation"></div>
+            <div class="result" id="result">0</div>
+        </div>
+        <div class="buttons">
+            <!-- Row 1 -->
+            <button class="memory" onclick="handleMemory('mc')">MC</button>
+            <button class="memory" onclick="handleMemory('mr')">MR</button>
+            <button class="memory" onclick="handleMemory('m+')">M+</button>
+            <button class="memory" onclick="handleMemory('m-')">M-</button>
+            <button class="clear" onclick="clearAll()">AC</button>
+            
+            <!-- Row 2 -->
+            <button class="function" onclick="handleFunction('square')">x²</button>
+            <button class="function" onclick="handleFunction('sqrt')">√</button>
+            <button class="function" onclick="handleFunction('log')">log</button>
+            <button class="function" onclick="handleFunction('ln')">ln</button>
+            <button class="function" onclick="handleFunction('factorial')">x!</button>
+            
+            <!-- Row 3 -->
+            <button class="trig" onclick="handleTrig('sin')">sin</button>
+            <button class="trig" onclick="handleTrig('cos')">cos</button>
+            <button class="trig" onclick="handleTrig('tan')">tan</button>
+            <button class="function" onclick="handleFunction('pow')">x^y</button>
+            <button class="clear" onclick="backspace()">⌫</button>
+            
+            <!-- Row 4 -->
+            <button class="number" onclick="appendToDisplay('7')">7</button>
+            <button class="number" onclick="appendToDisplay('8')">8</button>
+            <button class="number" onclick="appendToDisplay('9')">9</button>
+            <button class="operation" onclick="appendToDisplay('/')">/</button>
+            <button class="function" onclick="handleFunction('percent')">%</button>
+            
+            <!-- Row 5 -->
+            <button class="number" onclick="appendToDisplay('4')">4</button>
+            <button class="number" onclick="appendToDisplay('5')">5</button>
+            <button class="number" onclick="appendToDisplay('6')">6</button>
+            <button class="operation" onclick="appendToDisplay('*')">×</button>
+            <button class="function" onclick="appendToDisplay('(')">(</button>
+            
+            <!-- Row 6 -->
+            <button class="number" onclick="appendToDisplay('1')">1</button>
+            <button class="number" onclick="appendToDisplay('2')">2</button>
+            <button class="number" onclick="appendToDisplay('3')">3</button>
+            <button class="operation" onclick="appendToDisplay('-')">-</button>
+            <button class="function" onclick="appendToDisplay(')')">)</button>
+            
+            <!-- Row 7 -->
+            <button class="number" onclick="appendToDisplay('0')">0</button>
+            <button class="number" onclick="appendToDisplay('.')">.</button>
+            <button class="equals" onclick="calculate()">=</button>
+            <button class="operation" onclick="appendToDisplay('+')">+</button>
+            <button class="toggle" onclick="toggleAngleMode()">DEG</button>
+        </div>
+    </div>
+
+    <script>
+        let currentInput = '0';
+        let calculation = '';
+        let result = 0;
+        let memory = 0;
+        let isDegreeMode = true;
+        
+        const calculationElement = document.getElementById('calculation');
+        const resultElement = document.getElementById('result');
+        
+        function updateDisplay() {
+            resultElement.textContent = currentInput;
+            calculationElement.textContent = calculation;
+        }
+        
+        function appendToDisplay(value) {
+            if (currentInput === '0' && value !== '.') {
+                currentInput = value;
+            } else {
+                currentInput += value;
+            }
+            updateDisplay();
+        }
+        
+        function clearAll() {
+            currentInput = '0';
+            calculation = '';
+            updateDisplay();
+        }
+        
+        function backspace() {
+            if (currentInput.length === 1) {
+                currentInput = '0';
+            } else {
+                currentInput = currentInput.slice(0, -1);
+            }
+            updateDisplay();
+        }
+        
+        function calculate() {
+            try {
+                // Replace visual symbols with JavaScript operators
+                let expression = currentInput.replace(/×/g, '*').replace(/÷/g, '/');
+                
+                // Save the expression for display
+                calculation = currentInput + '=';
+                
+                // Evaluate the expression
+                result = eval(expression);
+                
+                // Handle very large or very small numbers
+                if (typeof result === 'number') {
+                    if (result > 1e12 || (result < 1e-12 && result > 0)) {
+                        currentInput = result.toExponential(8);
+                    } else {
+                        // Round to avoid floating point precision issues
+                        currentInput = parseFloat(result.toPrecision(12)).toString();
+                    }
+                } else {
+                    currentInput = result.toString();
+                }
+            } catch (error) {
+                currentInput = 'Error';
+            }
+            updateDisplay();
+        }
+        
+        function handleFunction(func) {
+            try {
+                const inputValue = parseFloat(currentInput);
+                
+                switch (func) {
+                    case 'square':
+                        calculation = `sqr(${currentInput})`;
+                        currentInput = (inputValue * inputValue).toString();
+                        break;
+                    case 'sqrt':
+                        calculation = `√(${currentInput})`;
+                        currentInput = Math.sqrt(inputValue).toString();
+                        break;
+                    case 'log':
+                        calculation = `log(${currentInput})`;
+                        currentInput = Math.log10(inputValue).toString();
+                        break;
+                    case 'ln':
+                        calculation = `ln(${currentInput})`;
+                        currentInput = Math.log(inputValue).toString();
+                        break;
+                    case 'factorial':
+                        calculation = `factorial(${currentInput})`;
+                        currentInput = factorial(inputValue).toString();
+                        break;
+                    case 'percent':
+                        calculation = `${currentInput}%`;
+                        currentInput = (inputValue / 100).toString();
+                        break;
+                    case 'pow':
+                        calculation = `${currentInput}^`;
+                        currentInput += '^';
+                        break;
+                }
+            } catch (error) {
+                currentInput = 'Error';
+            }
+            updateDisplay();
+        }
+        
+        function handleTrig(func) {
+            try {
+                let inputValue = parseFloat(currentInput);
+                let result;
+                
+                // Convert to radians if in degree mode
+                if (isDegreeMode) {
+                    inputValue = inputValue * Math.PI / 180;
+                }
+                
+                switch (func) {
+                    case 'sin':
+                        result = Math.sin(inputValue);
+                        calculation = `sin(${currentInput}${isDegreeMode ? '°' : ''})`;
+                        break;
+                    case 'cos':
+                        result = Math.cos(inputValue);
+                        calculation = `cos(${currentInput}${isDegreeMode ? '°' : ''})`;
+                        break;
+                    case 'tan':
+                        result = Math.tan(inputValue);
+                        calculation = `tan(${currentInput}${isDegreeMode ? '°' : ''})`;
+                        break;
+                }
+                
+                // Handle very large or very small numbers
+                if (result > 1e12 || (result < 1e-12 && result > 0)) {
+                    currentInput = result.toExponential(8);
+                } else {
+                    currentInput = parseFloat(result.toPrecision(12)).toString();
+                }
+            } catch (error) {
+                currentInput = 'Error';
+            }
+            updateDisplay();
+        }
+        
+        function factorial(n) {
+            if (n < 0) return NaN;
+            if (n === 0 || n === 1) return 1;
+            
+            let result = 1;
+            for (let i = 2; i <= n; i++) {
+                result *= i;
+            }
+            return result;
+        }
+        
+        function handleMemory(action) {
+            const inputValue = parseFloat(currentInput);
+            
+            switch (action) {
+                case 'mc': // Memory Clear
+                    memory = 0;
+                    calculation = 'Memory cleared';
+                    break;
+                case 'mr': // Memory Recall
+                    currentInput = memory.toString();
+                    calculation = 'Memory recalled';
+                    break;
+                case 'm+': // Memory Add
+                    memory += inputValue;
+                    calculation = 'Added to memory';
+                    break;
+                case 'm-': // Memory Subtract
+                    memory -= inputValue;
+                    calculation = 'Subtracted from memory';
+                    break;
+            }
+            updateDisplay();
+            
+            // Clear the calculation display after a brief period
+            setTimeout(() => {
+                calculation = '';
+                updateDisplay();
+            }, 1000);
+        }
+        
+        function toggleAngleMode() {
+            isDegreeMode = !isDegreeMode;
+            const toggleButton = document.querySelector('.toggle');
+            toggleButton.textContent = isDegreeMode ? 'DEG' : 'RAD';
+        }
+        
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>
